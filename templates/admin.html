@@ -1,0 +1,184 @@
+{% extends "base.html" %}
+{% block title %}Admin Dashboard — Veloce Haus{% endblock %}
+{% block content %}
+<section class="page-head">
+  <div class="container" style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:1rem">
+    <div>
+      <span class="eyebrow">Python / Flask + SQLite Backend</span>
+      <h1>Showroom Admin Desk</h1>
+    </div>
+    <form method="post" action="{{ url_for('admin_logout') }}">
+      <button type="submit" class="btn btn-outline btn-sm">Sign Out</button>
+    </form>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container">
+    <div class="admin-stats">
+      <div class="a-stat"><strong>{{ cars|length }}</strong><span>Total Vehicles</span></div>
+      <div class="a-stat"><strong>{{ test_drives|length }}</strong><span>Test Drives</span></div>
+      <div class="a-stat"><strong>{{ reservations|length }}</strong><span>Reservations</span></div>
+      <div class="a-stat"><strong>{{ sell_requests|length }}</strong><span>Sell Leads</span></div>
+    </div>
+
+    <!-- Add Vehicle -->
+    <div class="panel" style="margin-bottom:2rem">
+      <h2>Add New Vehicle</h2>
+      <form method="post" action="{{ url_for('admin_add_car') }}" style="display:grid;gap:.9rem">
+        <div class="two-col">
+          <div class="field"><label>Brand *</label><input name="brand" placeholder="e.g. Mercedes-Benz" required /></div>
+          <div class="field"><label>Model *</label><input name="model" placeholder="e.g. GLC 300 4MATIC" required /></div>
+        </div>
+        <div class="two-col">
+          <div class="field"><label>Display Title</label><input name="title" placeholder="Optional custom title" /></div>
+          <div class="field"><label>Price (INR ₹) *</label><input name="price_inr" type="number" min="100000" step="50000" required /></div>
+        </div>
+        <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:.8rem">
+          <div class="field"><label>Year</label><input name="year" type="number" value="2024" /></div>
+          <div class="field"><label>Odometer (km)</label><input name="odometer_km" type="number" value="5000" /></div>
+          <div class="field"><label>Fuel</label><select name="fuel_type"><option>Petrol</option><option>Diesel</option><option>Electric</option><option>Hybrid</option></select></div>
+          <div class="field"><label>Body</label><select name="body_type"><option>SUV</option><option>Sedan</option><option>Coupe</option><option>Hatchback</option></select></div>
+        </div>
+        <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:.8rem">
+          <div class="field"><label>Transmission</label><input name="transmission" value="Automatic" /></div>
+          <div class="field"><label>Registration</label><input name="registration" value="KL-07" /></div>
+          <div class="field"><label>Score (/200)</label><input name="inspection_score" type="number" value="196" min="100" max="200" /></div>
+          <div class="field"><label>Color</label><input name="color" value="Obsidian Black" /></div>
+        </div>
+        <div class="two-col">
+          <div class="field"><label>Engine</label><input name="engine" value="2.0L Turbo" /></div>
+          <div class="field"><label>Horsepower</label><input name="horsepower" value="258 hp" /></div>
+        </div>
+        <div class="field"><label>Image URL</label><input name="image_url" placeholder="https://…" /></div>
+        <div class="field"><label>Description</label><textarea name="description" rows="2"></textarea></div>
+        <label style="display:inline-flex;align-items:center;gap:.45rem;font-size:.88rem;color:var(--muted)"><input type="checkbox" name="featured" value="1" checked /> Feature on homepage</label>
+        <button type="submit" class="btn btn-gold" style="justify-self:start">Add Vehicle to SQLite</button>
+      </form>
+    </div>
+
+    <!-- Inventory Table -->
+    <h2 style="color:var(--ivory);margin-bottom:.8rem">Manage Inventory</h2>
+    <div class="table-wrap" style="margin-bottom:2rem">
+      <table class="data-table">
+        <thead><tr><th>Vehicle</th><th>Price (INR)</th><th>Year / km</th><th>Score</th><th>Status</th><th>Actions</th></tr></thead>
+        <tbody>
+          {% for c in cars %}
+            <tr>
+              <td><a href="{{ url_for('car_detail', slug=c.slug) }}" style="color:var(--gold-bright);font-weight:600">{{ c.title }}</a></td>
+              <td>{{ c.price_inr | inr }}</td>
+              <td>{{ c.year }} · {{ c.odometer_km | km }}</td>
+              <td>{{ c.inspection_score }}/200</td>
+              <td>
+                <form method="post" action="{{ url_for('admin_update_car_status', car_id=c.id) }}" class="inline-form">
+                  <select name="status" style="background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:.3rem .5rem">
+                    <option {% if c.status == 'Available' %}selected{% endif %}>Available</option>
+                    <option {% if c.status == 'Reserved' %}selected{% endif %}>Reserved</option>
+                    <option {% if c.status == 'Sold' %}selected{% endif %}>Sold</option>
+                  </select>
+                  <button type="submit" class="btn btn-dark btn-sm">Save</button>
+                </form>
+              </td>
+              <td>
+                <form method="post" action="{{ url_for('admin_delete_car', car_id=c.id) }}" onsubmit="return confirm('Delete this vehicle?');">
+                  <button type="submit" class="btn btn-danger btn-sm">Delete</button>
+                </form>
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+
+    <!-- Test Drives -->
+    <h2 style="color:var(--ivory);margin-bottom:.8rem">Test Drive Requests</h2>
+    <div class="table-wrap" style="margin-bottom:2rem">
+      <table class="data-table">
+        <thead><tr><th>Customer</th><th>Vehicle</th><th>Date / Slot</th><th>Contact</th><th>Status</th></tr></thead>
+        <tbody>
+          {% for t in test_drives %}
+            <tr>
+              <td>{{ t.name }}</td>
+              <td>{{ t.car_title }}</td>
+              <td>{{ t.preferred_date }} · {{ t.preferred_time }}</td>
+              <td>{{ t.email }}<br /><small style="color:var(--muted)">{{ t.phone }}</small></td>
+              <td>
+                <form method="post" action="{{ url_for('admin_update_lead_status', lead_type='test_drives', lead_id=t.id) }}" class="inline-form">
+                  <select name="status" style="background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:.3rem">
+                    <option {% if t.status == 'Pending' %}selected{% endif %}>Pending</option>
+                    <option {% if t.status == 'Confirmed' %}selected{% endif %}>Confirmed</option>
+                    <option {% if t.status == 'Completed' %}selected{% endif %}>Completed</option>
+                  </select>
+                  <button type="submit" class="btn btn-dark btn-sm">Save</button>
+                </form>
+              </td>
+            </tr>
+          {% else %}
+            <tr><td colspan="5" style="color:var(--muted)">No test drive requests yet.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+
+    <!-- Reservations -->
+    <h2 style="color:var(--ivory);margin-bottom:.8rem">Reservation / Buy Inquiries</h2>
+    <div class="table-wrap" style="margin-bottom:2rem">
+      <table class="data-table">
+        <thead><tr><th>Buyer</th><th>Vehicle</th><th>Mode &amp; Token</th><th>Contact</th><th>Status</th></tr></thead>
+        <tbody>
+          {% for r in reservations %}
+            <tr>
+              <td>{{ r.buyer_name }}</td>
+              <td>{{ r.car_title }}</td>
+              <td>{{ r.purchase_mode }}<br /><small style="color:var(--gold)">{{ r.token_amount_inr | inr }}</small></td>
+              <td>{{ r.email }}<br /><small style="color:var(--muted)">{{ r.phone }}</small></td>
+              <td>
+                <form method="post" action="{{ url_for('admin_update_lead_status', lead_type='reservations', lead_id=r.id) }}" class="inline-form">
+                  <select name="status" style="background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:.3rem">
+                    <option {% if r.status == 'Requested' %}selected{% endif %}>Requested</option>
+                    <option {% if r.status == 'Approved' %}selected{% endif %}>Approved</option>
+                    <option {% if r.status == 'Closed' %}selected{% endif %}>Closed</option>
+                  </select>
+                  <button type="submit" class="btn btn-dark btn-sm">Save</button>
+                </form>
+              </td>
+            </tr>
+          {% else %}
+            <tr><td colspan="5" style="color:var(--muted)">No reservation inquiries yet.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+
+    <!-- Sell Requests -->
+    <h2 style="color:var(--ivory);margin-bottom:.8rem">Sell / Trade-In Requests</h2>
+    <div class="table-wrap">
+      <table class="data-table">
+        <thead><tr><th>Owner</th><th>Vehicle &amp; Reg</th><th>Expected (INR)</th><th>Condition</th><th>Status</th></tr></thead>
+        <tbody>
+          {% for s in sell_requests %}
+            <tr>
+              <td>{{ s.owner_name }}<br /><small style="color:var(--muted)">{{ s.phone }} · {{ s.city }}</small></td>
+              <td>{{ s.year }} {{ s.brand_model }}<br /><small style="color:var(--gold)">{{ s.reg_number }} · {{ s.odometer_km | km }}</small></td>
+              <td>{{ s.expected_price_inr | inr }}</td>
+              <td>{{ s.condition }}</td>
+              <td>
+                <form method="post" action="{{ url_for('admin_update_lead_status', lead_type='sell_requests', lead_id=s.id) }}" class="inline-form">
+                  <select name="status" style="background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:.3rem">
+                    <option {% if s.status == 'New' %}selected{% endif %}>New</option>
+                    <option {% if s.status == 'Evaluating' %}selected{% endif %}>Evaluating</option>
+                    <option {% if s.status == 'Offer Sent' %}selected{% endif %}>Offer Sent</option>
+                  </select>
+                  <button type="submit" class="btn btn-dark btn-sm">Save</button>
+                </form>
+              </td>
+            </tr>
+          {% else %}
+            <tr><td colspan="5" style="color:var(--muted)">No sell-car requests yet.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+{% endblock %}
