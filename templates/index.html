@@ -1,0 +1,125 @@
+{% extends "base.html" %}
+{% block title %}Veloce Haus — Curated Luxury & Exotic Cars in Kochi{% endblock %}
+{% block content %}
+<section class="hero">
+  <div class="container hero-grid">
+    <div>
+      <span class="eyebrow">Edappally, Kochi · Kerala's Curated Garage</span>
+      <h1>Handpicked machines, <em>200-point</em> certified.</h1>
+      <p class="hero-lead">Discover inspected pre-owned luxury sedans, flagship SUVs, performance coupes, and electric grand tourers — priced transparently in INR with tailored finance concierge support.</p>
+
+      <form class="hero-search" action="{{ url_for('inventory') }}" method="get">
+        <input type="text" name="q" placeholder="Search Porsche, Range Rover, BMW, Audi…" aria-label="Search vehicles" />
+        <select name="brand" aria-label="Filter by brand">
+          <option value="">All Marques</option>
+          {% for b in brands %}
+            <option value="{{ b }}">{{ b }}</option>
+          {% endfor %}
+        </select>
+        <button type="submit" class="btn btn-gold">Explore</button>
+      </form>
+    </div>
+
+    <div class="hero-stats" aria-label="Showroom highlights">
+      <div class="h-stat">
+        <strong>{{ stats.total_cars }}</strong>
+        <span>In Showroom</span>
+      </div>
+      <div class="h-stat">
+        <strong>{{ stats.brands_count }}</strong>
+        <span>Luxury Marques</span>
+      </div>
+      <div class="h-stat">
+        <strong>{{ stats.avg_score }}/200</strong>
+        <span>Avg Inspection</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container">
+    <div class="section-head">
+      <div>
+        <span class="eyebrow">Curated Stock</span>
+        <h2>Featured Arrivals</h2>
+      </div>
+      <a href="{{ url_for('inventory') }}" class="btn btn-outline btn-sm">View Full Inventory →</a>
+    </div>
+
+    <div class="car-grid">
+      {% for car in featured %}
+        <article class="car-card">
+          <a href="{{ url_for('car_detail', slug=car.slug) }}" class="car-media">
+            <img src="{{ car.image_url }}" alt="{{ car.title }}" loading="lazy" />
+            <span class="status-badge {{ car.status|lower }}">{{ car.status }}</span>
+            <span class="cert-badge">{{ car.inspection_score }}/200 Certified</span>
+          </a>
+          <div class="car-body">
+            <span class="car-brand">{{ car.brand }} · {{ car.year }}</span>
+            <a href="{{ url_for('car_detail', slug=car.slug) }}" class="car-title">{{ car.title }}</a>
+            <p class="car-price">{{ car.price_inr | inr }} <small>({{ car.price_inr | inr_short }})</small></p>
+            <div class="car-specs">
+              <div><strong>{{ car.odometer_km | km }}</strong>Odometer</div>
+              <div><strong>{{ car.fuel_type }}</strong>Fuel</div>
+              <div><strong>{{ car.ownership }}</strong>History</div>
+            </div>
+            <div class="car-actions">
+              <a href="{{ url_for('car_detail', slug=car.slug) }}" class="btn btn-gold btn-sm">Inspect &amp; Book</a>
+              <a href="{{ url_for('compare', cars=car.slug) }}" class="btn btn-outline btn-sm">Compare</a>
+            </div>
+          </div>
+        </article>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<section class="section section-alt">
+  <div class="container">
+    <div class="section-head">
+      <div>
+        <span class="eyebrow">The Veloce Standard</span>
+        <h2>Built for discerning Indian buyers.</h2>
+      </div>
+    </div>
+
+    <div class="pillars-grid">
+      <div class="pillar">
+        <div class="pillar-num">01</div>
+        <h3>200-Point Audit</h3>
+        <p>Every engine, suspension, paint panel, and ECU module is checked before reaching our showroom floor.</p>
+      </div>
+      <div class="pillar">
+        <div class="pillar-num">02</div>
+        <h3>Clean Provenance</h3>
+        <p>Documented ownership lineage, authorised service records, and verified non-accidental history reports.</p>
+      </div>
+      <div class="pillar">
+        <div class="pillar-num">03</div>
+        <h3>Finance Concierge</h3>
+        <p>Pre-approval assistance with competitive INR interest rates, flexible down payments, and quick disbursement.</p>
+      </div>
+      <div class="pillar">
+        <div class="pillar-num">04</div>
+        <h3>Trade-In &amp; Buyback</h3>
+        <p>Seamless upgrade valuations for your existing luxury vehicle with transparent doorstep appraisal.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container" style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:1.5rem;background:var(--surface);border:1px solid var(--line-strong);border-radius:var(--radius);padding:2.2rem">
+    <div>
+      <span class="eyebrow">Acquisition Desk</span>
+      <h2 style="font-size:clamp(1.8rem,3.2vw,2.6rem);color:var(--ivory)">Looking to sell or upgrade your luxury car?</h2>
+      <p style="color:var(--muted);margin-top:.45rem;max-width:58ch">Submit your registration number and expected INR price — our Kochi valuation specialists respond within 24 hours.</p>
+    </div>
+    <div style="display:flex;gap:.75rem;flex-wrap:wrap">
+      <a href="{{ url_for('sell') }}" class="btn btn-gold">Get Valuation</a>
+      <a href="{{ url_for('finance') }}" class="btn btn-outline">Calculate EMI</a>
+    </div>
+  </div>
+</section>
+{% endblock %}
