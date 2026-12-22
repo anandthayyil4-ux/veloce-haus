@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en-IN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>{% block title %}Veloce Haus — Certified Pre-Owned Luxury Cars | Kochi{% endblock %}</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}" />
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a href="{{ url_for('index') }}" class="brand">
+        <span class="brand-name">Veloce Haus</span>
+        <span class="brand-sub">Kochi · Luxury Automobiles</span>
+      </a>
+
+      <nav class="nav" aria-label="Main navigation">
+        <a href="{{ url_for('inventory') }}" class="{% if request.endpoint == 'inventory' %}active{% endif %}">Inventory</a>
+        <a href="{{ url_for('compare') }}" class="{% if request.endpoint == 'compare' %}active{% endif %}">Compare</a>
+        <a href="{{ url_for('finance') }}" class="{% if request.endpoint == 'finance' %}active{% endif %}">EMI Calculator</a>
+        <a href="{{ url_for('sell') }}" class="{% if request.endpoint == 'sell' %}active{% endif %}">Sell Your Car</a>
+      </nav>
+
+      <div class="header-cta">
+        <a href="{{ url_for('admin_dashboard') }}" class="btn btn-outline btn-sm">Admin</a>
+      </div>
+    </div>
+  </header>
+
+  {% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+      <div class="container flash-stack" role="status" aria-live="polite">
+        {% for category, message in messages %}
+          <div class="flash {{ category }}">{{ message }}</div>
+        {% endfor %}
+      </div>
+    {% endif %}
+  {% endwith %}
+
+  <main>{% block content %}{% endblock %}</main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div>
+        <strong style="color:#f4efe6;font-family:var(--font-display);font-size:1.25rem;letter-spacing:.08em">VELOCE HAUS</strong>
+        <p style="margin-top:.25rem">NH-66 Bypass, Edappally, Kochi, Kerala · Certified Pre-Owned Luxury &amp; Exotics</p>
+      </div>
+      <div class="footer-links">
+        <a href="{{ url_for('inventory') }}">Showroom</a>
+        <a href="{{ url_for('finance') }}">EMI Calculator</a>
+        <a href="{{ url_for('sell') }}">Sell / Trade-In</a>
+        <a href="{{ url_for('api_cars') }}">REST API</a>
+      </div>
+    </div>
+  </footer>
+
+  <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+</body>
+</html>
