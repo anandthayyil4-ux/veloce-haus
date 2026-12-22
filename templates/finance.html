@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+{% block title %}EMI & Finance Calculator — Veloce Haus{% endblock %}
+{% block content %}
+<section class="page-head">
+  <div class="container">
+    <span class="eyebrow">Finance Concierge</span>
+    <h1>Luxury Car EMI Calculator (INR)</h1>
+    <p>Model your monthly repayment across our showroom vehicles or any custom INR price before applying for pre-approval.</p>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container" style="max-width:860px">
+    <div class="panel" data-emi-widget>
+      <div class="two-col" style="margin-bottom:1.2rem">
+        <div class="field">
+          <label for="preset-car">Pick a Showroom Vehicle</label>
+          <select id="preset-car" data-emi-preset>
+            <option value="">Custom Price</option>
+            {% for c in cars %}
+              <option value="{{ c.price_inr }}">{{ c.title }} — {{ c.price_inr | inr_short }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="field">
+          <label for="emi-price-in">Vehicle Price (INR ₹)</label>
+          <input id="emi-price-in" type="number" data-emi-price value="8250000" min="100000" step="100000" />
+        </div>
+      </div>
+
+      <div style="text-align:center;padding:1.4rem;background:var(--bg);border:1px solid var(--line-strong);border-radius:12px;margin-bottom:1.4rem">
+        <span class="eyebrow">Estimated Monthly EMI</span>
+        <p class="emi-readout" style="font-size:3rem" data-out-monthly>—</p>
+      </div>
+
+      <div style="display:grid;gap:1.1rem">
+        <div class="field">
+          <label>Down Payment: <strong data-out-down-pct>20%</strong> (<span data-out-down>—</span>)</label>
+          <input type="range" data-emi-down min="10" max="70" step="5" value="20" />
+        </div>
+        <div class="field">
+          <label>Interest Rate: <strong data-out-rate>9.2% p.a.</strong></label>
+          <input type="range" data-emi-rate min="7.0" max="15.0" step="0.1" value="9.2" />
+        </div>
+        <div class="field">
+          <label>Loan Tenure: <strong data-out-tenure>60 mo</strong></label>
+          <input type="range" data-emi-tenure min="12" max="84" step="12" value="60" />
+        </div>
+      </div>
+
+      <div class="emi-grid" style="margin-top:1.5rem">
+        <div class="emi-mini"><span>Loan Principal</span><strong data-out-loan>—</strong></div>
+        <div class="emi-mini"><span>Total Interest</span><strong data-out-interest>—</strong></div>
+        <div class="emi-mini"><span>Total Payable</span><strong data-out-total>—</strong></div>
+      </div>
+      <p style="font-size:.78rem;color:var(--soft);margin-top:1rem">Indicative figures only. Actual interest rates depend on credit profile, vehicle age, and lender policies.</p>
+    </div>
+  </div>
+</section>
+{% endblock %}
