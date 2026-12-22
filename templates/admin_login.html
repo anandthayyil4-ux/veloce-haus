@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block title %}Admin Sign In — Veloce Haus{% endblock %}
+{% block content %}
+<section class="section">
+  <div class="container" style="max-width:440px">
+    <div class="panel">
+      <span class="eyebrow">Showroom Management</span>
+      <h1 style="font-size:2rem;color:var(--ivory);margin-bottom:1.1rem">Admin Sign In</h1>
+      <form method="post" action="{{ url_for('admin_login') }}" style="display:grid;gap:.95rem">
+        <div class="field"><label for="u">Username</label><input id="u" name="username" required autocomplete="username" /></div>
+        <div class="field"><label for="p">Password</label><input id="p" name="password" type="password" required autocomplete="current-password" /></div>
+        <button type="submit" class="btn btn-gold btn-full">Sign In</button>
+      </form>
+      <p style="font-size:.78rem;color:var(--soft);margin-top:1rem">Local demo defaults: <code>admin</code> / <code>veloce2026</code>. Set <code>ADMIN_PASSWORD</code> env var in production.</p>
+    </div>
+  </div>
+</section>
+{% endblock %}
