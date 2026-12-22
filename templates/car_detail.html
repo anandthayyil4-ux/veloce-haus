@@ -1,0 +1,159 @@
+{% extends "base.html" %}
+{% block title %}{% if car %}{{ car.title }} — Veloce Haus{% else %}Vehicle Not Found — Veloce Haus{% endif %}{% endblock %}
+{% block content %}
+<section class="section">
+  <div class="container">
+    {% if not car %}
+      <div class="empty-box">
+        <h1>Vehicle not found</h1>
+        <p style="margin:.7rem 0">This vehicle may have been sold or unlisted.</p>
+        <a href="{{ url_for('inventory') }}" class="btn btn-gold">Return to Inventory</a>
+      </div>
+    {% else %}
+      <p style="font-size:.84rem;color:var(--muted);margin-bottom:1.1rem">
+        <a href="{{ url_for('index') }}">Home</a> / <a href="{{ url_for('inventory') }}">Inventory</a> / <span style="color:var(--ivory)">{{ car.title }}</span>
+      </p>
+
+      <div class="detail-grid">
+        <div>
+          <div class="detail-photo">
+            <img src="{{ car.image_url }}" alt="{{ car.title }}" />
+          </div>
+
+          <div class="panel" style="margin-top:1.3rem">
+            <span class="eyebrow">Overview &amp; Provenance</span>
+            <h2>{{ car.title }}</h2>
+            <p style="color:var(--muted);margin-bottom:1.2rem">{{ car.description }}</p>
+
+            <h3>Key Highlights</h3>
+            <ul class="check-list">
+              {% for item in highlights %}
+                <li>{{ item }}</li>
+              {% endfor %}
+            </ul>
+          </div>
+
+          <div class="panel">
+            <span class="eyebrow">200-Point Certification</span>
+            <h3>Verified Inspection Score: {{ car.inspection_score }} / 200</h3>
+            <table class="spec-table">
+              <tr><td>Engine &amp; Drivetrain</td><td>{{ car.engine }} · {{ car.horsepower }}</td></tr>
+              <tr><td>Transmission</td><td>{{ car.transmission }}</td></tr>
+              <tr><td>Fuel Type</td><td>{{ car.fuel_type }}</td></tr>
+              <tr><td>Odometer Reading</td><td>{{ car.odometer_km | km }}</td></tr>
+              <tr><td>Ownership History</td><td>{{ car.ownership }}</td></tr>
+              <tr><td>Registration</td><td>{{ car.registration }}</td></tr>
+              <tr><td>Exterior Colour</td><td>{{ car.color }}</td></tr>
+              <tr><td>Body Style</td><td>{{ car.body_type }}</td></tr>
+              <tr><td>Showroom Location</td><td>{{ car.location }}</td></tr>
+            </table>
+          </div>
+        </div>
+
+        <aside>
+          <div class="panel">
+            <span class="eyebrow">{{ car.brand }} · {{ car.year }} · {{ car.status }}</span>
+            <h1 style="font-size:2.3rem;color:var(--ivory);margin-bottom:.4rem">{{ car.title }}</h1>
+            <p class="car-price" style="font-size:1.95rem">{{ car.price_inr | inr }}</p>
+            <p style="color:var(--muted);font-size:.86rem;margin-bottom:1.2rem">({{ car.price_inr | inr_short }}) · Excl. transfer &amp; insurance</p>
+
+            <div class="form-tabs">
+              <button type="button" class="tab-btn active" data-tab-target="testdrive">Book Test Drive</button>
+              <button type="button" class="tab-btn" data-tab-target="reserve">Reserve / Buy</button>
+            </div>
+
+            <form method="post" action="{{ url_for('book_test_drive', slug=car.slug) }}" data-tab-pane="testdrive" style="display:grid;gap:.85rem">
+              <div class="field"><label for="td-name">Full Name *</label><input id="td-name" name="name" required /></div>
+              <div class="two-col">
+                <div class="field"><label for="td-email">Email *</label><input id="td-email" name="email" type="email" required /></div>
+                <div class="field"><label for="td-phone">Phone *</label><input id="td-phone" name="phone" type="tel" placeholder="+91…" required /></div>
+              </div>
+              <div class="two-col">
+                <div class="field"><label for="td-date">Preferred Date *</label><input id="td-date" name="preferred_date" type="date" required /></div>
+                <div class="field">
+                  <label for="td-time">Slot</label>
+                  <select id="td-time" name="preferred_time">
+                    <option>10:30 AM</option>
+                    <option>12:00 PM</option>
+                    <option>02:30 PM</option>
+                    <option>04:30 PM</option>
+                  </select>
+                </div>
+              </div>
+              <div class="field"><label for="td-msg">Notes</label><textarea id="td-msg" name="message" rows="2" placeholder="Optional doorstep or showroom preference"></textarea></div>
+              <button type="submit" class="btn btn-gold btn-full">Request Test Drive</button>
+            </form>
+
+            <form method="post" action="{{ url_for('reserve_car', slug=car.slug) }}" data-tab-pane="reserve" hidden style="display:grid;gap:.85rem">
+              <div class="field"><label for="rv-name">Buyer Name *</label><input id="rv-name" name="buyer_name" required /></div>
+              <div class="two-col">
+                <div class="field"><label for="rv-email">Email *</label><input id="rv-email" name="email" type="email" required /></div>
+                <div class="field"><label for="rv-phone">Phone *</label><input id="rv-phone" name="phone" type="tel" placeholder="+91…" required /></div>
+              </div>
+              <div class="two-col">
+                <div class="field">
+                  <label for="rv-mode">Purchase Mode</label>
+                  <select id="rv-mode" name="purchase_mode">
+                    <option>Finance Concierge</option>
+                    <option>Full Cash</option>
+                    <option>Trade-In + Balance</option>
+                  </select>
+                </div>
+                <div class="field"><label for="rv-token">Token Pref (₹)</label><input id="rv-token" name="token_amount_inr" type="number" value="100000" min="25000" step="25000" /></div>
+              </div>
+              <div class="field"><label for="rv-notes">Notes</label><textarea id="rv-notes" name="notes" rows="2" placeholder="Insurance, RC transfer, or trade-in details"></textarea></div>
+              <button type="submit" class="btn btn-gold btn-full">Submit Reservation Inquiry</button>
+              <p style="font-size:.76rem;color:var(--soft)">No online charge — our concierge confirms availability before any token payment.</p>
+            </form>
+          </div>
+
+          <!-- Inline EMI Calculator -->
+          <div class="panel" data-emi-widget>
+            <span class="eyebrow">INR Finance Estimate</span>
+            <p class="emi-readout" data-out-monthly>—</p>
+            <input type="hidden" data-emi-price value="{{ car.price_inr }}" />
+            <div class="field" style="margin-top:1rem">
+              <label>Down Payment: <strong data-out-down-pct>20%</strong> (<span data-out-down>—</span>)</label>
+              <input type="range" data-emi-down min="10" max="60" step="5" value="20" />
+            </div>
+            <div class="field" style="margin-top:.7rem">
+              <label>Interest Rate: <strong data-out-rate>9.2% p.a.</strong></label>
+              <input type="range" data-emi-rate min="7.5" max="14" step="0.1" value="9.2" />
+            </div>
+            <div class="field" style="margin-top:.7rem">
+              <label>Tenure: <strong data-out-tenure>60 mo</strong></label>
+              <input type="range" data-emi-tenure min="12" max="84" step="12" value="60" />
+            </div>
+            <div class="emi-grid">
+              <div class="emi-mini"><span>Loan</span><strong data-out-loan>—</strong></div>
+              <div class="emi-mini"><span>Interest</span><strong data-out-interest>—</strong></div>
+              <div class="emi-mini"><span>Total</span><strong data-out-total>—</strong></div>
+            </div>
+          </div>
+        </aside>
+      </div>
+
+      {% if similar %}
+        <div style="margin-top:3.2rem">
+          <div class="section-head"><h2>Similar Vehicles</h2></div>
+          <div class="car-grid">
+            {% for s in similar %}
+              <article class="car-card">
+                <a href="{{ url_for('car_detail', slug=s.slug) }}" class="car-media">
+                  <img src="{{ s.image_url }}" alt="{{ s.title }}" loading="lazy" />
+                  <span class="cert-badge">{{ s.inspection_score }}/200</span>
+                </a>
+                <div class="car-body">
+                  <span class="car-brand">{{ s.brand }} · {{ s.year }}</span>
+                  <a href="{{ url_for('car_detail', slug=s.slug) }}" class="car-title">{{ s.title }}</a>
+                  <p class="car-price">{{ s.price_inr | inr }}</p>
+                </div>
+              </article>
+            {% endfor %}
+          </div>
+        </div>
+      {% endif %}
+    {% endif %}
+  </div>
+</section>
+{% endblock %}
