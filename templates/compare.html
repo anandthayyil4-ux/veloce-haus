@@ -1,0 +1,69 @@
+{% extends "base.html" %}
+{% block title %}Compare Vehicles — Veloce Haus{% endblock %}
+{% block content %}
+<section class="page-head">
+  <div class="container">
+    <span class="eyebrow">Side-by-Side</span>
+    <h1>Compare Showroom Vehicles</h1>
+    <p>Select up to three vehicles from our certified collection to compare specs, odometer, inspection scores, and INR pricing.</p>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container">
+    <form class="panel" method="get" action="{{ url_for('compare') }}" style="margin-bottom:1.6rem">
+      <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:.8rem;margin-bottom:.9rem">
+        {% for idx in range(3) %}
+          <div class="field">
+            <label for="cmp-{{ idx }}">Vehicle {{ idx + 1 }}</label>
+            <select id="cmp-{{ idx }}" name="slot{{ idx }}">
+              <option value="">— Select —</option>
+              {% for c in all_cars %}
+                <option value="{{ c.slug }}" {% if selected_slugs|length > idx and selected_slugs[idx] == c.slug %}selected{% endif %}>
+                  {{ c.title }} ({{ c.price_inr | inr_short }})
+                </option>
+              {% endfor %}
+            </select>
+          </div>
+        {% endfor %}
+      </div>
+      <button type="button" class="btn btn-gold" onclick="const s=[0,1,2].map(i=>document.getElementById('cmp-'+i).value).filter(Boolean);location.href='/compare'+(s.length?'?cars='+encodeURIComponent(s.join(',')):'');">Compare Selected</button>
+    </form>
+
+    {% if selected %}
+      <div class="table-wrap">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Specification</th>
+              {% for c in selected %}<th>{{ c.title }}</th>{% endfor %}
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Photo</td>
+              {% for c in selected %}<td><img src="{{ c.image_url }}" alt="{{ c.title }}" style="width:200px;height:125px;object-fit:cover;border-radius:8px" /></td>{% endfor %}
+            </tr>
+            <tr><td>Price (INR)</td>{% for c in selected %}<td><strong>{{ c.price_inr | inr }}</strong></td>{% endfor %}</tr>
+            <tr><td>Year</td>{% for c in selected %}<td>{{ c.year }}</td>{% endfor %}</tr>
+            <tr><td>Odometer</td>{% for c in selected %}<td>{{ c.odometer_km | km }}</td>{% endfor %}</tr>
+            <tr><td>Engine / Output</td>{% for c in selected %}<td>{{ c.engine }} · {{ c.horsepower }}</td>{% endfor %}</tr>
+            <tr><td>Transmission</td>{% for c in selected %}<td>{{ c.transmission }}</td>{% endfor %}</tr>
+            <tr><td>Fuel Type</td>{% for c in selected %}<td>{{ c.fuel_type }}</td>{% endfor %}</tr>
+            <tr><td>Ownership</td>{% for c in selected %}<td>{{ c.ownership }}</td>{% endfor %}</tr>
+            <tr><td>Registration</td>{% for c in selected %}<td>{{ c.registration }}</td>{% endfor %}</tr>
+            <tr><td>Inspection Score</td>{% for c in selected %}<td><strong style="color:var(--gold-bright)">{{ c.inspection_score }} / 200</strong></td>{% endfor %}</tr>
+            <tr><td>Status</td>{% for c in selected %}<td>{{ c.status }}</td>{% endfor %}</tr>
+            <tr>
+              <td>Action</td>
+              {% for c in selected %}<td><a href="{{ url_for('car_detail', slug=c.slug) }}" class="btn btn-gold btn-sm">View Vehicle</a></td>{% endfor %}
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    {% else %}
+      <div class="empty-box">Choose up to three vehicles above to inspect them side-by-side.</div>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}
