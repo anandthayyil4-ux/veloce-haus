@@ -1,0 +1,110 @@
+{% extends "base.html" %}
+{% block title %}Showroom Inventory — Veloce Haus{% endblock %}
+{% block content %}
+<section class="page-head">
+  <div class="container">
+    <span class="eyebrow">Certified Pre-Owned</span>
+    <h1>Showroom Inventory</h1>
+    <p>Filter our Kochi luxury collection by marque, body style, fuel type, year, and INR budget.</p>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container inv-layout">
+    <form class="filter-box" method="get" action="{{ url_for('inventory') }}">
+      <div class="field">
+        <label for="f-q">Keyword</label>
+        <input id="f-q" type="text" name="q" value="{{ filters.get('q', '') }}" placeholder="Model, colour, fuel…" />
+      </div>
+      <div class="field">
+        <label for="f-brand">Marque</label>
+        <select id="f-brand" name="brand">
+          <option value="">All Marques</option>
+          {% for b in brands %}
+            <option value="{{ b }}" {% if filters.get('brand') == b %}selected{% endif %}>{{ b }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="field">
+        <label for="f-body">Body Style</label>
+        <select id="f-body" name="body">
+          <option value="">All Styles</option>
+          {% for b in bodies %}
+            <option value="{{ b }}" {% if filters.get('body') == b %}selected{% endif %}>{{ b }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="field">
+        <label for="f-fuel">Fuel Type</label>
+        <select id="f-fuel" name="fuel">
+          <option value="">All Fuels</option>
+          {% for f in fuels %}
+            <option value="{{ f }}" {% if filters.get('fuel') == f %}selected{% endif %}>{{ f }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="field">
+        <label for="f-max">Max Price (INR)</label>
+        <input id="f-max" type="number" name="max_price" value="{{ filters.get('max_price', '') }}" placeholder="e.g. 15000000" step="100000" />
+      </div>
+      <div class="field">
+        <label for="f-year">Min Year</label>
+        <input id="f-year" type="number" name="min_year" value="{{ filters.get('min_year', '') }}" placeholder="e.g. 2022" min="2005" max="2027" />
+      </div>
+      <div class="field">
+        <label for="f-sort">Sort By</label>
+        <select id="f-sort" name="sort">
+          <option value="featured" {% if filters.get('sort', 'featured') == 'featured' %}selected{% endif %}>Featured First</option>
+          <option value="price_asc" {% if filters.get('sort') == 'price_asc' %}selected{% endif %}>Price: Low to High</option>
+          <option value="price_desc" {% if filters.get('sort') == 'price_desc' %}selected{% endif %}>Price: High to Low</option>
+          <option value="year_desc" {% if filters.get('sort') == 'year_desc' %}selected{% endif %}>Newest Year</option>
+          <option value="km_asc" {% if filters.get('sort') == 'km_asc' %}selected{% endif %}>Lowest Odometer</option>
+        </select>
+      </div>
+      <button type="submit" class="btn btn-gold btn-full">Apply Filters</button>
+      <a href="{{ url_for('inventory') }}" class="btn btn-outline btn-full btn-sm">Reset</a>
+    </form>
+
+    <div>
+      <div class="section-head" style="margin-bottom:1.2rem">
+        <strong style="color:var(--ivory)">{{ cars|length }} vehicle{{ '' if cars|length == 1 else 's' }} found</strong>
+        <a href="{{ url_for('compare') }}" class="btn btn-outline btn-sm">Compare Side-by-Side</a>
+      </div>
+
+      {% if cars %}
+        <div class="car-grid">
+          {% for car in cars %}
+            <article class="car-card">
+              <a href="{{ url_for('car_detail', slug=car.slug) }}" class="car-media">
+                <img src="{{ car.image_url }}" alt="{{ car.title }}" loading="lazy" />
+                <span class="status-badge {{ car.status|lower }}">{{ car.status }}</span>
+                <span class="cert-badge">{{ car.inspection_score }}/200</span>
+              </a>
+              <div class="car-body">
+                <span class="car-brand">{{ car.brand }} · {{ car.year }} · {{ car.registration }}</span>
+                <a href="{{ url_for('car_detail', slug=car.slug) }}" class="car-title">{{ car.title }}</a>
+                <p class="car-price">{{ car.price_inr | inr }} <small>{{ car.price_inr | inr_short }}</small></p>
+                <div class="car-specs">
+                  <div><strong>{{ car.odometer_km | km }}</strong>Odometer</div>
+                  <div><strong>{{ car.fuel_type }}</strong>Fuel</div>
+                  <div><strong>{{ car.transmission.split(' ')[0] }}</strong>Gearbox</div>
+                </div>
+                <div class="car-actions">
+                  <a href="{{ url_for('car_detail', slug=car.slug) }}" class="btn btn-gold btn-sm">Details</a>
+                  <a href="{{ url_for('compare', cars=car.slug) }}" class="btn btn-outline btn-sm">Compare</a>
+                </div>
+              </div>
+            </article>
+          {% endfor %}
+        </div>
+      {% else %}
+        <div class="empty-box">
+          <h3>No matching vehicles</h3>
+          <p style="margin:.6rem 0">Try widening your price or removing one of the filters.</p>
+          <a href="{{ url_for('inventory') }}" class="btn btn-gold btn-sm">Show All Vehicles</a>
+        </div>
+      {% endif %}
+    </div>
+  </div>
+</section>
+{% endblock %}
