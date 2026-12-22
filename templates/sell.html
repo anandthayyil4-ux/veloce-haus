@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% block title %}Sell Your Luxury Car — Veloce Haus{% endblock %}
+{% block content %}
+<section class="page-head">
+  <div class="container">
+    <span class="eyebrow">Acquisition Desk</span>
+    <h1>Sell or Trade-In Your Car</h1>
+    <p>Direct outright purchases and transparent trade-in valuations for luxury &amp; performance vehicles across Kerala and South India.</p>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container" style="max-width:780px">
+    <form class="panel" method="post" action="{{ url_for('sell') }}" style="display:grid;gap:1.1rem">
+      <div class="two-col">
+        <div class="field"><label for="s-name">Owner Name *</label><input id="s-name" name="owner_name" required /></div>
+        <div class="field"><label for="s-city">City</label><input id="s-city" name="city" value="Kochi" /></div>
+      </div>
+      <div class="two-col">
+        <div class="field"><label for="s-email">Email *</label><input id="s-email" name="email" type="email" required /></div>
+        <div class="field"><label for="s-phone">Phone *</label><input id="s-phone" name="phone" type="tel" placeholder="+91…" required /></div>
+      </div>
+      <div class="two-col">
+        <div class="field"><label for="s-reg">Registration Number *</label><input id="s-reg" name="reg_number" placeholder="e.g. KL-07-CD-1234" required /></div>
+        <div class="field"><label for="s-bm">Make &amp; Model *</label><input id="s-bm" name="brand_model" placeholder="e.g. BMW X5 xDrive40i" required /></div>
+      </div>
+      <div class="two-col">
+        <div class="field"><label for="s-year">Year</label><input id="s-year" name="year" type="number" value="2022" min="1995" max="2027" /></div>
+        <div class="field"><label for="s-km">Odometer (km)</label><input id="s-km" name="odometer_km" type="number" value="18000" min="0" /></div>
+      </div>
+      <div class="two-col">
+        <div class="field"><label for="s-price">Expected Price (INR ₹)</label><input id="s-price" name="expected_price_inr" type="number" placeholder="e.g. 8500000" min="0" step="50000" /></div>
+        <div class="field">
+          <label for="s-cond">Condition</label>
+          <select id="s-cond" name="condition">
+            <option>Showroom Mint</option>
+            <option selected>Excellent</option>
+            <option>Good</option>
+            <option>Needs Detailing / Service</option>
+          </select>
+        </div>
+      </div>
+      <button type="submit" class="btn btn-gold btn-full">Request Acquisition Valuation</button>
+      <p style="font-size:.78rem;color:var(--soft);text-align:center">Stored securely in our SQLite database and reviewed inside the Veloce Haus Admin desk.</p>
+    </form>
+  </div>
+</section>
+{% endblock %}
